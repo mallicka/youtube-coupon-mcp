@@ -1,10 +1,40 @@
-# ClipDeals
+# ClipDeals · YouTube Coupon MCP
 
-Find creator coupon codes, free trials, credits and discounted links in YouTube descriptions and optional English captions. The web dashboard, CLI and Model Context Protocol (MCP) tools share one local SQLite index. No hosted database or model is required.
+Search creator coupon codes, sponsor credits, discounts, and free trials from public YouTube descriptions. Each result links back to the source video and includes the creator’s wording. Offers can expire, and checkout terms are unverified.
+
+## Connect to the hosted server
+
+Copy this **Streamable HTTP** URL into a remote MCP connector.
+
+```text
+https://youtube-coupon-mcp.vercel.app/mcp
+```
+
+1. In ChatGPT, use the custom app setup available to your workspace. In Claude, add a custom connector. Enter the URL above and select **OAuth**. Choose **Automatic registration (DCR)** if asked. Leave manual client credentials blank.
+2. Check that the destination shown on the consent screen belongs to your agent. Choose **Create a passkey and allow** the first time. On subsequent connections choose **Allow with an existing passkey**. Use a current passkey-enabled browser.
+3. Ask “Find Fireship offers from the past two months, include link-only deals, and cite the original videos.”
+
+[Connection page](https://youtube-coupon-mcp.vercel.app/) · [ChatGPT OAuth](https://developers.openai.com/apps-sdk/build/auth/) · [Claude custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
+
+The public FastMCP server offers three read-only tools, `list_buckets`, `search_deals`, and `sync_status`. Searches accept `query`, `bucket`, `channel` (name or ID), `months_back` (1–6, default 3), `days` (1–180, overrides months), `codes_only`, `limit` (1–50), and `offset`. The hosted service indexes the five channels in [config/buckets.json](config/buckets.json). A daily job updates six months of descriptions. Visitors do not need a YouTube key.
+
+**Privacy and access.** Anyone can enroll a passkey to read the same public data. The server creates a random reader ID and stores passkey verification data, OAuth client registration and authorization state in Postgres. Passkey private keys stay with the authenticator. The app does not store search histories. Your client and hosting providers may log requests. Disconnect through your client to stop access. If the client sends a token revocation request, the server invalidates the grants for that reader and client. Removing a passkey from your device does not revoke previously issued tokens.
+
+## Choose a deployment
+
+| Capability | Hosted FastMCP | Local Bun |
+| --- | --- | --- |
+| Access | HTTPS with OAuth and a passkey | stdio or loopback HTTP |
+| Refresh | Daily scheduled descriptions | On demand, custom channels and periods |
+| Tools | Search, creator groups, status | Also `sync_bucket` |
+| Extraction | Built-in rules | Rules, optional captions and model providers |
+| Storage | Shared Postgres snapshot | Personal SQLite database |
 
 ## Run locally
 
-Use Bun with SQLite FTS5 support (tested with Bun 1.4.3). In a new checkout, run `bun install --frozen-lockfile`, copy `.env.example` to `.env` if it does not exist, and set `YOUTUBE_API_KEY` to a YouTube Data API v3 key. The existing local installation already has its own ignored `.env`. Keep it private.
+The local dashboard, CLI and MCP tools share a SQLite index. The local server can run independently of the hosted service.
+
+Use Bun with SQLite FTS5 support (tested with Bun 1.4.3). In a new checkout, run `bun install --frozen-lockfile`, copy `.env.example` to `.env` if it does not exist, and set `YOUTUBE_API_KEY` to a YouTube Data API v3 key. Keep this file private.
 
 ```sh
 bun run start
@@ -14,7 +44,7 @@ Open [the dashboard](http://127.0.0.1:3000). **Sync videos** refreshes the selec
 
 The default view is three months. Choose **Past 6 months** to see the full initial scan. Dates refer to video publication. An offer may have expired, require a paid plan or have location restrictions. Verify the source, destination and checkout terms. No affiliate links are followed during indexing.
 
-## Connect an MCP client
+## Connect an MCP client locally
 
 Choose one transport. Both expose the same tools.
 
@@ -81,3 +111,20 @@ bun tests/live.ts
 ```
 
 The offline suite uses temporary in-memory indexes. The live test syncs 30 days of Fireship descriptions over stdio, then compares six months of code-bearing results over both MCP transports. The sync CLI returns a nonzero exit code for partial or failed runs and prints the first page of matching offers alongside the report.
+
+## Operate your own hosted deployment
+
+The Python [FastMCP entry point](api/index.py) uses stateless Streamable HTTP, OAuth discovery, dynamic client registration, authorization code with S256 PKCE, and WebAuthn with user verification. It grants only `coupons:read`. Codes expire in 90 seconds. Access tokens last one hour and refresh tokens rotate with a 30-day lifetime. The [refresh function](api/refresh.ts) uses the same rule extractor as the local app. It replaces the snapshot only after a successful run and prunes expired OAuth state.
+
+1. Create a Vercel project and connect a dedicated Neon Postgres database. Use the pooled `DATABASE_URL`. The app initializes its own `clip_state` table. Keep the database private.
+2. Set `YOUTUBE_API_KEY` and a randomly generated `CRON_SECRET` of at least 32 random bytes as sensitive production variables. The project uses Vercel’s production URL by default. If using a custom domain, set `MCP_ORIGIN` to its HTTPS origin with no trailing slash before enrolling any passkeys. Passkeys are bound to that hostname.
+3. Deploy the repository using [vercel.json](vercel.json). The cron expression schedules a refresh at 06:15 UTC daily. To seed immediately, send an authenticated GET to `/api/refresh` with the cron secret as a bearer token from a trusted operator environment. Check `sync_status` for the last successful refresh time. End users cannot trigger a refresh.
+4. Verify the OAuth metadata at `/.well-known/oauth-authorization-server` and `/.well-known/oauth-protected-resource/mcp`. A POST to `/mcp` without a bearer token should return HTTP 401 and a metadata challenge.
+
+Run the hosted integration test on a machine with Python 3.12, uv and permission to start temporary local Postgres. It exercises OAuth registration, a virtual authenticator, token exchange, tool discovery, search, refresh and revocation without a production key.
+
+```sh
+uv venv --python 3.12
+uv pip install -r requirements.txt -r requirements-test.txt
+.venv/bin/python -m tests.hosted
+```

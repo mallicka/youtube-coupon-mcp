@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "functions": {
+    "api/index.py": { "maxDuration": 60, "includeFiles": "{hosted/**,config/buckets.json}" },
+    "api/refresh.ts": { "maxDuration": 120, "includeFiles": "config/buckets.json" }
+  },
+  "crons": [{ "path": "/api/refresh", "schedule": "15 6 * * *" }],
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/api/index" }]
+}

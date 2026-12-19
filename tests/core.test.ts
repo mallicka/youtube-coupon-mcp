@@ -136,3 +136,11 @@ test("multiword brand matches the linked domain", () => {
     rules("Get a free trial at Micro Center: https://micro.center/offer", "description")[0].brand,
   ).toBe("Micro Center");
 });
+
+test("includes free API searches advertised by the creator", () => {
+  expect(
+    rules("Fireship viewers get 1,000 free searches: https://serpapi.com/fireship", "description"),
+  ).toMatchObject([
+    { discount: "1,000 free searches", url: "https://serpapi.com/fireship", code: null },
+  ]);
+});

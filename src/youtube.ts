@@ -1,4 +1,4 @@
-import { env, type Video } from "./config";
+import { env, type Video } from "./config.js";
 
 async function request(path: string, params: Record<string, string>) {
   const key = env("YOUTUBE_API_KEY");
@@ -12,7 +12,7 @@ async function request(path: string, params: Record<string, string>) {
     }).catch(() => null);
     if (res?.ok) return res.json() as Promise<{ items: any[]; nextPageToken?: string }>;
     if ((!res || res.status >= 500 || res.status === 429) && attempt < 2) {
-      await Bun.sleep(500 * 2 ** attempt);
+      await new Promise((resolve) => setTimeout(resolve, 500 * 2 ** attempt));
       continue;
     }
     if (!res) throw new Error("Could not reach YouTube");

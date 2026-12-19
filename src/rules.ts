@@ -40,13 +40,13 @@ export function links(text: string) {
     });
 }
 const benefit =
-  /(?:free \d+[- ](?:day|week|month|year)s? (?:[\w-]+ ){0,4}trial|free for \d+ (?:days?|weeks?|months?|years?)|\d+[$€£] (?:in )?credits?|free \d+ (?:gig|gb|tb) (?:flash drive|storage)|\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:off|discount|savings?)|(?:save|get)\s+(?:up to\s+)?\d+\s*%(?:\s*off)?|(?:save\s+|get\s+)?[$€£]\d[\d,.]*\s+(?:(?:in|worth of)\s+)?(?:off|(?:free\s+)?(?:[\w-]+ ){0,2}credits?)|save\s+[$€£]\d[\d,.]*|(?:\d+[- ](?:day|week|month|year)s? )?free trial|(?:first |get )?\d+ (?:days?|months?|weeks?) (?:for )?free|\d+ free (?:[\w-]+ ){0,3}(?:months?|days?|mins?|minutes?|credits?)|(?:exclusive |special |extra )?discount|free upgrade|free credits|half price|buy one get one(?: free)?)/i;
+  /(?:free \d+[- ](?:day|week|month|year)s? (?:[\w-]+ ){0,4}trial|free for \d+ (?:days?|weeks?|months?|years?)|\d+[$€£] (?:in )?credits?|free \d+ (?:gig|gb|tb) (?:flash drive|storage)|\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:off|discount|savings?)|(?:save|get)\s+(?:up to\s+)?\d+\s*%(?:\s*off)?|(?:save\s+|get\s+)?[$€£]\d[\d,.]*\s+(?:(?:in|worth of)\s+)?(?:off|(?:free\s+)?(?:[\w-]+ ){0,2}credits?)|save\s+[$€£]\d[\d,.]*|(?:\d+[- ](?:day|week|month|year)s? )?free trial|(?:first |get )?\d+ (?:days?|months?|weeks?) (?:for )?free|\d[\d,]* free (?:[\w-]+ ){0,3}(?:months?|days?|mins?|minutes?|credits?|searches|queries|requests)|(?:exclusive |special |extra )?discount|free upgrade|free credits|half price|buy one get one(?: free)?)/i;
 const promo =
   /\b(?:(?:use|enter|apply|with|using|redeem|try)\s+(?:(?:my|the|our|this)\s+)?(?:(?:promo|coupon|discount|referral)\s*)?code|(?:promo|coupon|discount|referral)\s*code|coupon)\b\s*(?:is\s+|[:=-]\s*)?["'“‘\x60*]*([\w-]{2,60})\b/i;
 const stop =
   /^(?:for|is|at|to|and|from|will|with|this|that|the|below|here|in|on|like|to|your|when|as|or|of|you|it|can|link|editor|examples?|snippets?|review|base|mode|blocks?|quality|generator|changes?|instead)$/i;
 export const signal =
-  /sponsor|brought to you by|coupon|discount|promo|(?:use|enter|with|apply|using|my|our|referral) (?:the |my )?code|code\s*[:=-]|(?:percent|%)\s*off|save |credits?|trial\b|free (?:for )?\d+|free (?:mins|minutes|months)|(?:days?|months?) free|deal\b|half price|link in the description/i;
+  /sponsor|brought to you by|coupon|discount|promo|(?:use|enter|with|apply|using|my|our|referral) (?:the |my )?code|code\s*[:=-]|(?:percent|%)\s*off|save |credits?|trial\b|free (?:for )?\d+|free (?:mins|minutes|months|searches|queries|requests)|(?:days?|months?) free|deal\b|half price|link in the description/i;
 
 function detectCode(s: string) {
   if (/^\s*(?:source|example|sample|download) code\b/i.test(s)) return null;

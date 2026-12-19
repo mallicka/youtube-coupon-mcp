@@ -2,9 +2,10 @@ import { resolve } from "node:path";
 import { parseEnv } from "node:util";
 import { readFileSync, existsSync } from "node:fs";
 import { z } from "zod";
-import config from "../config/buckets.json";
+import config from "../config/buckets.json" with { type: "json" };
+import { fileURLToPath } from "node:url";
 
-export const root = resolve(import.meta.dir, "..");
+export const root = fileURLToPath(new URL("../", import.meta.url)).replace(/\/$/, "");
 const envPath = resolve(root, ".env");
 const local = existsSync(envPath) ? parseEnv(readFileSync(envPath, "utf8")) : {};
 export const env = (key: string) => process.env[key] ?? local[key];
