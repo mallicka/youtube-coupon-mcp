@@ -1,0 +1,23 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.db
+*.db-*
+.gstack/
+.DS_Store
+
+# Local exports, auth state, cloud metadata and Python environments
+reports/
+.vercel/
+.wrangler/
+.dev.vars*
+.fastmcp/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.pem
+*.key
+*.sqlite*
+*.log

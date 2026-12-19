@@ -1,0 +1,23 @@
+{
+  "name": "youtube-coupon-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "stdio": "bun src/stdio.ts",
+    "sync": "bun src/cli.ts",
+    "test:sync": "bun src/cli.ts",
+    "db:init": "bun src/db.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.0",
+    "hono": "^4.12.0",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.0",
+    "typescript": "^5.9.3"
+  }
+}

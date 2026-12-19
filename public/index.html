@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClipDeals · YouTube coupons</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <div class="logo"><img src="/mark.svg" width="38" height="38" alt="" />ClipDeals</div>
+        <div class="actions">
+          <button class="quiet" id="history">
+            <i data-icon="activity"></i><span id="status">Checking index…</span>
+          </button>
+          <span class="divider"></span>
+          <button class="quiet" id="connect"><i data-icon="plug"></i>MCP setup</button>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1>Coupon library</h1>
+          <p id="stats">Loading your local index…</p>
+        </div>
+        <button id="sync" class="primary"><i data-icon="refresh"></i>Sync videos</button>
+      </div>
+      <div class="filters">
+        <label class="search"
+          ><i data-icon="search"></i
+          ><input
+            type="search"
+            id="query"
+            autocomplete="off"
+            placeholder="Search brands, codes, or creators"
+            aria-label="Search deals"
+            maxlength="128"
+          /><kbd>/</kbd></label
+        >
+        <label class="select"
+          ><i data-icon="group"></i
+          ><select aria-label="Creator group" id="bucket">
+            <option value="all">All creators</option></select
+          ><i data-icon="down"></i
+        ></label>
+        <label class="select"
+          ><i data-icon="calendar"></i
+          ><select aria-label="Published within" id="period">
+            <option value="week">Past week</option>
+            <option value="1">Past month</option>
+            <option selected value="3">Past 3 months</option>
+            <option value="6">Past 6 months</option>
+            <option value="12">Past year</option></select
+          ><i data-icon="down"></i
+        ></label>
+      </div>
+      <section>
+        <div class="toolbar">
+          <h2>Offers <span id="count">0</span></h2>
+          <label class="switch"><input type="checkbox" id="codes" /><span></span>Codes only</label>
+        </div>
+        <div class="grid labels">
+          <span>Brand</span><span>Offer</span><span>Promo code</span><span>Creator</span
+          ><span>Published ↓</span><span></span>
+        </div>
+        <div id="rows" aria-live="polite"></div>
+        <div id="pagination" hidden>
+          <button id="prev">Previous</button><span id="range"></span><button id="next">Next</button>
+        </div>
+      </section>
+      <footer>
+        <i data-icon="info"></i>Offers come from YouTube videos and may have expired. Check terms at
+        checkout.
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="dialoghead">
+        <h2 id="title"></h2>
+        <button id="close" class="quiet" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div id="content"></div>
+      <form id="settings" hidden>
+        <label>Creator group<select id="syncBucket"></select></label>
+        <label>Published within<select id="syncPeriod"></select></label>
+        <label
+          >Extractor<select id="provider">
+            <option value="rules">Built-in rules</option>
+            <option value="ollama">Ollama · local</option>
+          </select></label
+        >
+        <label class="check"><input type="checkbox" id="captions" />Include English captions</label>
+        <p>Checks up to five unscanned videos with yt-dlp. YouTube may limit requests.</p>
+        <button class="primary" type="submit">Start sync</button>
+      </form>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>

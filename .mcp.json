@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "youtube-coupons": {
+      "command": "bun",
+      "args": ["src/stdio.ts"]
+    }
+  }
+}

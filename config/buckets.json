@@ -1,0 +1,17 @@
+{
+  "web-dev": {
+    "name": "Web development",
+    "channels": [
+      { "name": "Fireship", "id": "UCsBjURrPoezykLs9EqgamOA" },
+      { "name": "Traversy Media", "id": "UC29ju8bIPH5as8OGnQzwJyA" },
+      { "name": "Web Dev Simplified", "id": "UCFbNIlppjAuEX4znoulh0Cw" }
+    ]
+  },
+  "ai-builders": {
+    "name": "AI builders",
+    "channels": [
+      { "name": "Alex Finn", "id": "UCfQNB91qRP_5ILeu_S_bSkg" },
+      { "name": "Nick Saraev", "id": "UCbo-KbSjJDG6JWQ_MTZ_rNA" }
+    ]
+  }
+}
