@@ -17,6 +17,20 @@ from hosted.auth import RESOURCE, CouponOAuth
 from hosted.store import allowed, lookup
 
 BUCKETS = json.loads((Path(__file__).resolve().parents[1] / "config/buckets.json").read_text())
+
+
+def normalize(value: str) -> str:
+    return value.removeprefix("@").casefold().replace(" ", "")
+
+
+CHANNEL_IDS = {
+    normalize(alias): creator["id"]
+    for group in BUCKETS.values()
+    for creator in group["channels"]
+    for alias in (creator["name"], creator.get("handle"))
+    if alias
+}
+
 READ = ToolAnnotations(
     readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
 )
@@ -31,7 +45,7 @@ mcp = FastMCP(
 
 @mcp.tool(annotations=READ)
 def list_buckets() -> dict:
-    """List supported creator groups, YouTube channel names and IDs."""
+    """List supported creator groups, YouTube channel names, handles and IDs."""
     return {"buckets": BUCKETS}
 
 
@@ -53,7 +67,7 @@ async def search_deals(
     limit: Annotated[int, Field(ge=1, le=50)] = 20,
     offset: Annotated[int, Field(ge=0, le=10000)] = 0,
 ) -> dict:
-    """Search video descriptions for coupons and discount links. Channel accepts name, @handle matching the name, or ID. Days overrides months_back. Cite video_url and check original terms."""
+    """Search video descriptions for coupons and discount links. Channel accepts name, @handle, or ID. Days overrides months_back. Cite video_url and check original terms."""
     if bucket != "all" and bucket not in BUCKETS:
         raise ValueError("Use list_buckets to select a creator group")
     snapshot = await lookup("index", "public")
@@ -67,16 +81,12 @@ async def search_deals(
         else now.replace(year=year, month=month + 1, day=min(now.day, monthrange(year, month + 1)[1]))
     )
     tokens = re.findall(r"\w+", query.casefold())
-    channel_name = channel.lstrip("@").casefold().replace(" ", "")
+    channel_id = CHANNEL_IDS.get(normalize(channel), channel)
     matches = []
     for d in snapshot["deals"]:
         if bucket != "all" and d["bucket"] != bucket:
             continue
-        if (
-            channel
-            and channel != d["channel_id"]
-            and channel_name != d["channel_name"].casefold().replace(" ", "")
-        ):
+        if channel and channel_id != d["channel_id"]:
             continue
         if codes_only and not d["code"]:
             continue

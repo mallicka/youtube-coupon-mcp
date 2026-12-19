@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { cutoff, searchInput, syncInput, type Video } from "../src/config";
+import { buckets, cutoff, searchInput, syncInput, type Video } from "../src/config";
 import { extract, grounded } from "../src/extractor";
 import { rules } from "../src/rules";
 import { cleanVtt, windows } from "../src/transcripts";
@@ -143,4 +143,63 @@ test("includes free API searches advertised by the creator", () => {
   ).toMatchObject([
     { discount: "1,000 free searches", url: "https://serpapi.com/fireship", code: null },
   ]);
+});
+
+test("ignores improvement percentages but keeps a first-month discount", () => {
+  const text =
+    "Get 1% better every week - https://example.org/newsletter\nGet 100% off Granola for your first month - https://go.granola.ai/jeff-su";
+  expect(rules(text, "description")).toMatchObject([{ brand: "Granola", discount: "100% off" }]);
+});
+test("keeps both codes and benefits when the sponsor shares one link across tiers", () => {
+  const text =
+    "Book a tour at WeWork. Use 10ALIWORKS for 10% off a monthly membership, or \nuse ALIWORKS25 for 25% off pay-as-you-go bookings 👉 https://we.co/aliabdaal";
+  expect(rules(text, "description")).toMatchObject([
+    { brand: "WeWork", code: "10ALIWORKS", discount: "10% off", url: "https://we.co/aliabdaal" },
+    { brand: "WeWork", code: "ALIWORKS25", discount: "25% off", url: "https://we.co/aliabdaal" },
+  ]);
+});
+test("matches a pasted domain with a path and a code across an explicit continuation", () => {
+  const text =
+    "Copy this link for a free 30-day Manychat trial: get.manychat.com/course-creators?ref=ali\n\nOr use code: ALIABDAAL";
+  expect(rules(text, "description")).toMatchObject([
+    { brand: "Manychat", code: "ALIABDAAL", url: "https://get.manychat.com/course-creators?ref=ali" },
+  ]);
+  expect(rules("Free trial link below\n\nhttps://wakingup.com/ali", "description")).toHaveLength(1);
+});
+
+test("creator handles resolve to distinct IDs for sync and search", () => {
+  const channels = Object.values(buckets).flatMap((group) => group.channels);
+  expect(new Set(channels.map((c) => c.id)).size).toBe(channels.length);
+  for (const creator of channels) {
+    expect(searchInput.parse({ channel: creator.handle }).channel).toBe(creator.id);
+    expect(syncInput.parse({ channel: creator.name }).channel).toBe(creator.id);
+  }
+  expect(searchInput.parse({ channel: "@NateHerk" }).channel).toBe("UC2ojq-nuP8ceeHqiroeKhBA");
+  expect(syncInput.safeParse({ channel: "@unknown" }).success).toBeFalse();
+});
+test("ignores chapter headings, offer directories and missing-code instructions", () => {
+  expect(rules("04:01 - Discount Link & Promo Code Setup", "description")).toEqual([]);
+  expect(rules("PARTNERS & DISCOUNTED OFFERS\nShop | https://shop.test", "description")).toEqual([]);
+  expect(
+    rules("Get 20% off, no coupon code needed https://shop.test", "description")[0].code,
+  ).toBeNull();
+});
+
+test("keeps upper limits on advertised savings", () => {
+  expect(rules("Code TEST75 for up to 75% off https://shop.test", "description")[0].discount).toBe(
+    "up to 75% off",
+  );
+});
+
+test("a repeated creator code can apply to different merchants", async () => {
+  const rows = await extract(
+    [
+      "Use code DEAL10 for 10% off https://store.test/ref",
+      "Use code DEAL10 for 10% off https://store.test/ref",
+      "Use code DEAL10 for 20% off https://acme.test/ref",
+    ].join("\n"),
+    "description",
+    "rules",
+  );
+  expect(rows.map((d) => d.brand)).toEqual(["Store", "Acme"]);
 });

@@ -16,7 +16,21 @@ https://youtube-coupon-mcp.vercel.app/mcp
 
 [Connection page](https://youtube-coupon-mcp.vercel.app/) · [ChatGPT OAuth](https://developers.openai.com/apps-sdk/build/auth/) · [Claude custom connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 
-The public FastMCP server offers three read-only tools, `list_buckets`, `search_deals`, and `sync_status`. Searches accept `query`, `bucket`, `channel` (name or ID), `months_back` (1–6, default 3), `days` (1–180, overrides months), `codes_only`, `limit` (1–50), and `offset`. The hosted service indexes the five channels in [config/buckets.json](config/buckets.json). A daily job updates six months of descriptions. Visitors do not need a YouTube key.
+The public FastMCP server offers three read-only tools, `list_buckets`, `search_deals`, and `sync_status`. Searches accept `query`, `bucket`, `channel` (name, @handle or ID), `months_back` (1–6, default 3), `days` (1–180, overrides months), `codes_only`, `limit` (1–50), and `offset`. The hosted service indexes the channels in [config/buckets.json](config/buckets.json). A daily job updates six months of descriptions. Visitors do not need a YouTube key.
+
+To search Jeff Su, Ali Abdaal, and Thomas Frank together, call `search_deals` with `{"bucket":"productivity","months_back":6}`. The hosted `sync_status` includes video and offer counts for each channel, including those with no recent uploads.
+
+To find Nate Herk’s codes, try `{"channel":"@nateherk","months_back":6,"codes_only":true}`. To include Mikey No Code, Liam Ottley and link-only offers, try `{"bucket":"automation","months_back":6}`. Results count mentions per video, so the same code can appear multiple times. The index includes links with an advertised benefit or code. A generic affiliate disclosure alone does not qualify.
+
+| Group | Channels |
+| --- | --- |
+| `web-dev` | Fireship, Traversy Media, Web Dev Simplified, Tech With Tim, NetworkChuck |
+| `ai-builders` | Alex Finn, Nick Saraev, MattVidPro, Matthew Berman, Wes Roth, Theoretically Media, Aurelius Tjin |
+| `productivity` | Jeff Su, Ali Abdaal, Thomas Frank |
+| `automation` | Mikey No Code, Nate Herk, Liam Ottley |
+| `tech-gear` | Linus Tech Tips, ShortCircuit, Mrwhosetheboss, JerryRigEverything, Unbox Therapy, ThisIsE, Marques Brownlee, Austin Evans |
+| `science` | Veritasium, Kurzgesagt – In a Nutshell, Real Engineering, Wendover Productions, Half as Interesting, fern |
+| `creators` | Think Media, Peter McKinnon, Better Creating, Kevin Stratvert |
 
 **Privacy and access.** Anyone can enroll a passkey to read the same public data. The server creates a random reader ID and stores passkey verification data, OAuth client registration and authorization state in Postgres. Passkey private keys stay with the authenticator. The app does not store search histories. Your client and hosting providers may log requests. Disconnect through your client to stop access. If the client sends a token revocation request, the server invalidates the grants for that reader and client. Removing a passkey from your device does not revoke previously issued tokens.
 
@@ -74,12 +88,12 @@ Try asking your connected agent “Find Apify promo codes from the last six mont
 
 | Tool | Example arguments | Behavior |
 | --- | --- | --- |
-| `list_buckets` | `{}` | Lists group keys, names and channel IDs. |
+| `list_buckets` | `{}` | Lists group keys, names, handles and channel IDs. |
 | `search_deals` | `{"query":"apify","months_back":6,"codes_only":true}` | Searches local brand, offer, creator, code, quote, link and video title. Defaults to 3 months, 25 items. Use `offset`, `limit` (1–100), or `source` (`description` or `transcript`). |
 | `sync_bucket` | `{"bucket":"web-dev","days":7,"transcripts":true,"transcript_limit":2,"background":true}` | Fetches uploads. Defaults to all groups, 1 month, built-in rules, descriptions only. Use background mode for captions, long windows and models. Keep the process alive. |
 | `sync_status` | `{}` | Returns the running or most recent job, scanned and cached counts, caption attempts, and errors. |
 
-Search and sync accept `bucket` (all, web-dev, ai-builders), `channel` (a UC channel ID), `months_back` (1–24) and `days` (1–730, overrides months). For an unlisted channel, omit the bucket. Edit [config/buckets.json](config/buckets.json) and restart to change permanent groups. The default creators are Fireship, Traversy Media, Web Dev Simplified, Alex Finn and Nick Saraev.
+Search and sync accept `bucket` (default `all`), `channel` (configured name, @handle or UC channel ID), `months_back` (1–24) and `days` (1–730, overrides months). For an unlisted channel, supply its UC channel ID and omit the bucket. Edit [config/buckets.json](config/buckets.json) and restart to change permanent groups.
 
 The dashboard uses `GET /api/buckets`, `GET /api/status`, `GET /api/deals` with search arguments in the query string, and `POST /api/sync` with a JSON body. REST sync always returns immediately with HTTP 202 on acceptance. Only one sync can run per database. An interrupted job releases its lease after three minutes.
 
@@ -87,6 +101,7 @@ The dashboard uses `GET /api/buckets`, `GET /api/status`, `GET /api/deals` with 
 
 ```sh
 bun run sync --months 6
+bun run sync --bucket productivity --months 6
 bun run sync --bucket web-dev --days 7 --transcripts --transcript-limit 2
 bun run sync --channel UCsBjURrPoezykLs9EqgamOA --days 30 --provider ollama
 ```

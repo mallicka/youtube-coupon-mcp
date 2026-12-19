@@ -22,7 +22,7 @@ export function createMcp(index: Index) {
   server.registerTool(
     "list_buckets",
     {
-      description: "List configured creator groups and YouTube channel IDs.",
+      description: "List configured creator groups, handles and YouTube channel IDs.",
       inputSchema: z.strictObject({}),
       annotations: { readOnlyHint: true },
     },

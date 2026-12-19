@@ -19,6 +19,23 @@ async function verify(transport: StdioClientTransport | StreamableHTTPClientTran
     ]);
     const buckets = await client.callTool({ name: "list_buckets", arguments: {} });
     expect(buckets.structuredContent).toHaveProperty("buckets.web-dev");
+    expect(buckets.structuredContent).toMatchObject({
+      buckets: {
+        productivity: {
+          channels: [{ name: "Jeff Su" }, { name: "Ali Abdaal" }, { name: "Thomas Frank" }],
+        },
+      },
+    });
+    const group = await client.callTool({
+      name: "search_deals",
+      arguments: { bucket: "productivity", months_back: 6 },
+    });
+    expect(group.structuredContent).toEqual({ total: 0, deals: [] });
+    const creator = await client.callTool({
+      name: "search_deals",
+      arguments: { channel: "@NateHerk", bucket: "automation" },
+    });
+    expect(creator.structuredContent).toEqual({ total: 0, deals: [] });
     const results = await client.callTool({ name: "search_deals", arguments: { query: "apify" } });
     expect(results.structuredContent).toEqual({ total: 0, deals: [] });
     const invalid = await client.callTool({ name: "sync_bucket", arguments: { months_back: -1 } });

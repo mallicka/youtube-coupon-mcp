@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { env, type Sync, type Source } from "./config";
 import { run, temporary } from "./process";
-import { type Deal, output, rules, signal, links } from "./rules";
+import { type Deal, output, rules, signal, links, uniqueDeals } from "./rules";
 import { windows } from "./transcripts";
 
 const schema = z.toJSONSchema(output);
@@ -101,7 +101,7 @@ export function grounded(raw: unknown, text: string) {
 }
 
 export async function extract(text: string, source: Source, provider: Sync["provider"]) {
-  const results = new Map<string, Deal>();
+  const results: Deal[] = [];
   for (const part of source === "description" ? [text] : windows(text)) {
     const deals =
       provider === "rules"
@@ -109,10 +109,7 @@ export async function extract(text: string, source: Source, provider: Sync["prov
         : signal.test(part)
           ? grounded(await infer(provider, part, source), part)
           : [];
-    for (const deal of deals) {
-      const key = [deal.brand, deal.code || deal.url].join("|").toLowerCase();
-      if (!results.has(key) || deal.url) results.set(key, deal);
-    }
+    results.push(...deals);
   }
-  return Array.from(results.values());
+  return uniqueDeals(results);
 }

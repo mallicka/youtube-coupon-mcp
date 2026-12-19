@@ -16,14 +16,35 @@ export const buckets = z
     z.string().regex(/^[a-z0-9-]+$/),
     z.object({
       name: z.string(),
-      channels: z.array(z.object({ name: z.string(), id: channelId })).nonempty(),
+      channels: z
+        .array(
+          z.object({ name: z.string(), id: channelId, handle: z.string().startsWith("@").optional() }),
+        )
+        .nonempty(),
     }),
   )
   .parse(config);
+const normalize = (name: string) => name.toLowerCase().replace(/^@/, "").replaceAll(" ", "");
+const aliases = new Map<string, string>();
+for (const { channels } of Object.values(buckets)) {
+  for (const { name, id, handle } of channels) {
+    for (const alias of [name, handle]) if (alias) aliases.set(normalize(alias), id);
+  }
+}
+const channelFilter = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .overwrite((value) => aliases.get(normalize(value)) ?? value)
+  .refine(
+    (value) => channelId.safeParse(value).success,
+    "Unknown creator. Use list_buckets or a UC channel ID.",
+  );
 const filters = {
   bucket: z.enum(["all", ...Object.keys(buckets)]).default("all"),
   days: z.number().int().min(1).max(730).optional().describe("Overrides months_back"),
-  channel: channelId.optional().describe("Optional YouTube channel ID"),
+  channel: channelFilter.optional().describe("Configured creator name, @handle or YouTube channel ID"),
 };
 export const searchInput = z.strictObject({
   ...filters,

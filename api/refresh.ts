@@ -1,7 +1,7 @@
 import { timingSafeEqual, createHash } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
-import { buckets, cutoff } from "../src/config.js";
-import { rules } from "../src/rules.js";
+import { buckets, cutoff, type Video } from "../src/config.js";
+import { rules, uniqueDeals } from "../src/rules.js";
 import { uploads } from "../src/youtube.js";
 
 // The public OAuth scope never grants access to this job.
@@ -16,20 +16,24 @@ export async function GET(request: Request) {
   try {
     const since = cutoff({ months_back: 6 });
     const channels = Object.entries(buckets).flatMap(([bucket, group]) =>
-      group.channels.map(({ id }) => ({ id, bucket })),
+      group.channels.map(({ id, name }) => ({ id, name, bucket })),
     );
-    const videos = (
-      await Promise.all(
-        channels.map(async ({ bucket, id }) =>
-          (await uploads(id, since)).map((v) => ({ ...v, bucket })),
-        ),
-      )
-    ).flat();
+    // Bound simultaneous playlist requests as the catalog grows.
+    const videos: (Video & { bucket: string })[] = [];
+    const batchSize = 6;
+    for (let i = 0; i < channels.length; i += batchSize) {
+      const batch = await Promise.all(
+        channels
+          .slice(i, i + batchSize)
+          .map(async ({ bucket, id }) => (await uploads(id, since)).map((v) => ({ ...v, bucket }))),
+      );
+      videos.push(...batch.flat());
+    }
     if (!videos.length) throw Error("No uploads returned");
     videos.sort((a, b) => b.published.localeCompare(a.published));
     const deals = videos.flatMap((v) => {
-      const unique = new Map(rules(v.description, "description").map((d) => [d.code || d.url, d]));
-      return [...unique.values()].map((d) => ({
+      const unique = uniqueDeals(rules(v.description, "description"));
+      return unique.map((d) => ({
         ...d,
         source: "description",
         bucket: v.bucket,
@@ -48,6 +52,14 @@ export async function GET(request: Request) {
       videos: videos.length,
       offers: deals.length,
       months: 6,
+      // Include inactive channels so clients can distinguish zero uploads from zero matches.
+      coverage: channels.map(({ id, name, bucket }) => ({
+        channel_id: id,
+        channel_name: name,
+        bucket,
+        videos: videos.filter((video) => video.channelId === id).length,
+        offers: deals.filter((deal) => deal.channel_id === id).length,
+      })),
     };
     const key = createHash("sha256").update("public").digest("hex");
     await sql.transaction([

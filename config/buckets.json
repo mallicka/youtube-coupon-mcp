@@ -2,16 +2,216 @@
   "web-dev": {
     "name": "Web development",
     "channels": [
-      { "name": "Fireship", "id": "UCsBjURrPoezykLs9EqgamOA" },
-      { "name": "Traversy Media", "id": "UC29ju8bIPH5as8OGnQzwJyA" },
-      { "name": "Web Dev Simplified", "id": "UCFbNIlppjAuEX4znoulh0Cw" }
+      {
+        "name": "Fireship",
+        "id": "UCsBjURrPoezykLs9EqgamOA",
+        "handle": "@fireship"
+      },
+      {
+        "name": "Traversy Media",
+        "id": "UC29ju8bIPH5as8OGnQzwJyA",
+        "handle": "@traversymedia"
+      },
+      {
+        "name": "Web Dev Simplified",
+        "id": "UCFbNIlppjAuEX4znoulh0Cw",
+        "handle": "@webdevsimplified"
+      },
+      {
+        "name": "Tech With Tim",
+        "id": "UC4JX40jDee_tINbkjycV4Sg",
+        "handle": "@techwithtim"
+      },
+      {
+        "name": "NetworkChuck",
+        "id": "UC9x0AN7BWHpCDHSm9NiJFJQ",
+        "handle": "@networkchuck"
+      }
     ]
   },
   "ai-builders": {
     "name": "AI builders",
     "channels": [
-      { "name": "Alex Finn", "id": "UCfQNB91qRP_5ILeu_S_bSkg" },
-      { "name": "Nick Saraev", "id": "UCbo-KbSjJDG6JWQ_MTZ_rNA" }
+      {
+        "name": "Alex Finn",
+        "id": "UCfQNB91qRP_5ILeu_S_bSkg",
+        "handle": "@alexfinnofficial"
+      },
+      {
+        "name": "Nick Saraev",
+        "id": "UCbo-KbSjJDG6JWQ_MTZ_rNA",
+        "handle": "@nicksaraev"
+      },
+      {
+        "name": "MattVidPro",
+        "id": "UC5Wz4fFacYuON6IKbhSa7Zw",
+        "handle": "@mattvidpro"
+      },
+      {
+        "name": "Matthew Berman",
+        "id": "UCawZsQWqfGSbCI5yjkdVkTA",
+        "handle": "@matthew_berman"
+      },
+      {
+        "name": "Wes Roth",
+        "id": "UCqcbQf6yw5KzRoDDcZ_wBSw",
+        "handle": "@wesroth"
+      },
+      {
+        "name": "Theoretically Media",
+        "id": "UC9Ryt3XOGYBoAJVsBHNGDzA",
+        "handle": "@theoreticallymedia"
+      },
+      {
+        "name": "Aurelius Tjin",
+        "id": "UCTs3VX60I6EKrrwdkgrwCGQ",
+        "handle": "@aureliustjin"
+      }
+    ]
+  },
+  "productivity": {
+    "name": "Productivity",
+    "channels": [
+      {
+        "name": "Jeff Su",
+        "id": "UCwAnu01qlnVg1Ai2AbtTMaA",
+        "handle": "@jeffsu"
+      },
+      {
+        "name": "Ali Abdaal",
+        "id": "UCoOae5nYA7VqaXzerajD0lg",
+        "handle": "@aliabdaal"
+      },
+      {
+        "name": "Thomas Frank",
+        "id": "UCG-KntY7aVnIGXYEBQvmBAQ",
+        "handle": "@thomasfrank"
+      }
+    ]
+  },
+  "automation": {
+    "name": "AI automation",
+    "channels": [
+      {
+        "name": "Mikey No Code",
+        "id": "UCde0vB0fTwC8AT3sJofFV0w",
+        "handle": "@mikeynocode"
+      },
+      {
+        "name": "Nate Herk | AI Automation",
+        "id": "UC2ojq-nuP8ceeHqiroeKhBA",
+        "handle": "@nateherk"
+      },
+      {
+        "name": "Liam Ottley",
+        "id": "UCui4jxDaMb53Gdh-AZUTPAg",
+        "handle": "@liamottley"
+      }
+    ]
+  },
+  "tech-gear": {
+    "name": "Tech and gear",
+    "channels": [
+      {
+        "name": "Linus Tech Tips",
+        "id": "UCXuqSBlHAE6Xw-yeJA0Tunw",
+        "handle": "@linustechtips"
+      },
+      {
+        "name": "ShortCircuit",
+        "id": "UCdBK94H6oZT2Q7l0-b0xmMg",
+        "handle": "@shortcircuit"
+      },
+      {
+        "name": "Mrwhosetheboss",
+        "id": "UCMiJRAwDNSNzuYeN2uWa0pA",
+        "handle": "@mrwhosetheboss"
+      },
+      {
+        "name": "JerryRigEverything",
+        "id": "UCWFKCr40YwOZQx8FHU_ZqqQ",
+        "handle": "@jerryrigeverything"
+      },
+      {
+        "name": "Unbox Therapy",
+        "id": "UCsTcErHg8oDvUnTzoqsYeNw",
+        "handle": "@unboxtherapy"
+      },
+      {
+        "name": "ThisIsE",
+        "id": "UCKJgBJcJkc0Q4kZeGIyNTYA",
+        "handle": "@thisise"
+      },
+      {
+        "name": "Marques Brownlee",
+        "id": "UCBJycsmduvYEL83R_U4JriQ",
+        "handle": "@mkbhd"
+      },
+      {
+        "name": "Austin Evans",
+        "id": "UCXGgrKt94gR6lmN4aN3mYTg",
+        "handle": "@austinevans"
+      }
+    ]
+  },
+  "science": {
+    "name": "Science and explainers",
+    "channels": [
+      {
+        "name": "Veritasium",
+        "id": "UCHnyfMqiRRG1u-2MsSQLbXA",
+        "handle": "@veritasium"
+      },
+      {
+        "name": "Kurzgesagt – In a Nutshell",
+        "id": "UCsXVk37bltHxD1rDPwtNM8Q",
+        "handle": "@kurzgesagt"
+      },
+      {
+        "name": "Real Engineering",
+        "id": "UCR1IuLEqb6UEA_zQ81kwXfg",
+        "handle": "@realengineering"
+      },
+      {
+        "name": "Wendover Productions",
+        "id": "UC9RM-iSvTu1uPJb8X5yp3EQ",
+        "handle": "@wendoverproductions"
+      },
+      {
+        "name": "Half as Interesting",
+        "id": "UCuCkxoKLYO_EQ2GeFtbM_bw",
+        "handle": "@halfasinteresting"
+      },
+      {
+        "name": "fern",
+        "id": "UCODHrzPMGbNv67e84WDZhQQ",
+        "handle": "@fern-tv"
+      }
+    ]
+  },
+  "creators": {
+    "name": "Creator tools",
+    "channels": [
+      {
+        "name": "Think Media",
+        "id": "UCGxjDWAN1KwrkXYVi8CXtjQ",
+        "handle": "@thinkmediatv"
+      },
+      {
+        "name": "Peter McKinnon",
+        "id": "UC3DkFux8Iv-aYnTRWzwaiBA",
+        "handle": "@petermckinnon"
+      },
+      {
+        "name": "Better Creating",
+        "id": "UCdKvOz1yqCbty9TwmEUQSiA",
+        "handle": "@bettercreating"
+      },
+      {
+        "name": "Kevin Stratvert",
+        "id": "UCfJT_eYDTmDE-ovKaxVE1ig",
+        "handle": "@kevinstratvert"
+      }
     ]
   }
 }

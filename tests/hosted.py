@@ -54,7 +54,7 @@ class TestDevice:
         }
 
 
-def check(c, origin):
+def check(c, origin, verify_catalog=None):
     resource = origin + "/mcp"
     headers = {"accept": "application/json, text/event-stream"}
 
@@ -157,6 +157,8 @@ def check(c, origin):
         )
         assert not result.get("isError"), "Search failed"
         print("MCP search returned", result["structuredContent"]["total"], "Fireship offers")
+        if mode == "create" and verify_catalog:
+            verify_catalog(rpc)
         r = c.post(
             "/token",
             data={
@@ -191,7 +193,7 @@ if __name__ == "__main__":
             os.environ.update(MCP_ORIGIN="https://localhost", DATABASE_URL=db.get_uri())
             from datetime import datetime
 
-            from api.index import app
+            from api.index import CHANNEL_IDS, app
             from hosted.store import connection, put
 
             async def seed():
@@ -205,18 +207,33 @@ if __name__ == "__main__":
                             "deals": [
                                 {
                                     "channel_name": "Fireship",
-                                    "channel_id": "channel",
+                                    "channel_id": CHANNEL_IDS["fireship"],
                                     "published_at": datetime.now(UTC).isoformat(),
                                     "code": "TEST",
-                                }
+                                },
+                                {
+                                    "channel_name": "Nate Herk | AI Automation",
+                                    "channel_id": CHANNEL_IDS["nateherk"],
+                                    "bucket": "automation",
+                                    "published_at": datetime.now(UTC).isoformat(),
+                                    "code": "DEMO",
+                                },
                             ],
                         },
                     )
 
             import asyncio
 
+            def verify_catalog(rpc):
+                for alias in ("@NateHerk", "Nate Herk", "Nate Herk | AI Automation"):
+                    response = rpc(
+                        "tools/call",
+                        {"name": "search_deals", "arguments": {"channel": alias}},
+                    )["structuredContent"]
+                    assert response["total"] == 1 and response["deals"][0]["code"] == "DEMO"
+
             asyncio.run(seed())
             with TestClient(app, base_url="https://localhost", follow_redirects=False) as client:
-                check(client, "https://localhost")
+                check(client, "https://localhost", verify_catalog)
         finally:
             db.cleanup()

@@ -70,7 +70,7 @@ export function startSync(index: Index, options: Sync, services = defaults) {
     const videos: Video[] = [];
     const since = cutoff(options);
     const version =
-      "v5:" + options.provider + (options.provider === "ollama" ? ":" + env("OLLAMA_MODEL") : "");
+      "v7:" + options.provider + (options.provider === "ollama" ? ":" + env("OLLAMA_MODEL") : "");
     const ids = options.channel ? [options.channel] : channelIds(options.bucket);
     for (const id of ids) {
       try {
